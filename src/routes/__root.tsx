@@ -11,11 +11,16 @@ import {
 import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
+import { AppSidebar, NAV } from "@/components/app-sidebar";
+import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
+import { Toaster } from "@/components/ui/sonner";
+import { useApp } from "@/lib/store";
+import { useRouterState } from "@tanstack/react-router";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 
 function NotFoundComponent() {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4">
+    <div className="flex min-h-[60vh] items-center justify-center px-4">
       <div className="max-w-md text-center">
         <h1 className="text-7xl font-bold text-foreground">404</h1>
         <h2 className="mt-4 text-xl font-semibold text-foreground">Page not found</h2>
@@ -81,21 +86,31 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Lovable App" },
-      { name: "description", content: "Lovable Generated Project" },
-      { name: "author", content: "Lovable" },
-      { property: "og:title", content: "Lovable App" },
-      { property: "og:description", content: "Lovable Generated Project" },
+      { title: "Blueflow AI" },
+      {
+        name: "description",
+        content: "Blueflow AI drafts emails, summarises meeting notes and plans your workload.",
+      },
+      { property: "og:title", content: "Blueflow AI" },
+      {
+        property: "og:description",
+        content: "Blueflow AI drafts emails, summarises meeting notes and plans your workload.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:site", content: "@Lovable" },
     ],
     links: [
       {
         rel: "stylesheet",
         href: appCss,
       },
-      { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
+      { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
+      { rel: "preconnect", href: "https://fonts.googleapis.com" },
+      { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
+      {
+        rel: "stylesheet",
+        href: "https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Sora:wght@500;600;700&display=swap",
+      },
     ],
   }),
   shellComponent: RootShell,
@@ -118,13 +133,58 @@ function RootShell({ children }: { children: ReactNode }) {
   );
 }
 
+const TITLES: Record<string, string> = {
+  ...Object.fromEntries(NAV.map((item) => [item.url, item.title])),
+  "/settings": "Settings",
+};
+
+function TopBar() {
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
+  const { prefs } = useApp();
+  const initials =
+    prefs.name
+      .trim()
+      .split(/\s+/)
+      .slice(0, 2)
+      .map((part) => part.charAt(0).toUpperCase())
+      .join("") || "You";
+
+  return (
+    <header className="sticky top-0 z-20 flex h-14 items-center gap-3 border-b bg-background/85 px-3 backdrop-blur-md sm:px-5">
+      <SidebarTrigger aria-label="Toggle sidebar" />
+      <span className="h-5 w-px bg-border" aria-hidden />
+      <p className="min-w-0 flex-1 truncate font-display text-sm font-semibold text-foreground">
+        {TITLES[pathname] ?? "Blueflow AI"}
+      </p>
+      <Link
+        to="/settings"
+        aria-label="Open settings"
+        className="grid h-9 min-w-9 shrink-0 place-items-center rounded-full bg-ocean px-2 text-xs font-bold text-primary-foreground"
+      >
+        {initials}
+      </Link>
+    </header>
+  );
+}
+
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
 
   return (
     <QueryClientProvider client={queryClient}>
-      {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <Outlet />
+      <SidebarProvider>
+        <div className="flex min-h-screen w-full">
+          <AppSidebar />
+          <SidebarInset className="min-w-0 bg-surface">
+            <TopBar />
+            <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 sm:py-8">
+              {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
+              <Outlet />
+            </main>
+          </SidebarInset>
+        </div>
+      </SidebarProvider>
+      <Toaster position="bottom-right" />
     </QueryClientProvider>
   );
 }

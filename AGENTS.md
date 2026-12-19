@@ -28,3 +28,10 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+
+- AI calls go through server functions in `src/lib/ai.functions.ts` (prompts and the gateway call in `src/lib/ai.server.ts`), using structured output. Why: the user chose Lovable AI for every browser over browser-only AI.
+- Any result not produced by the AI (templates, rule-based extraction or planning) carries `source: "demo"` and is shown with the "Template, not AI-generated" label. Why: the user requires that simulated output is never presented as AI.
+- User preferences and recent work live in the browser's local storage through `src/lib/store.ts`; there is no database or sign-in. Why: stated requirement of the brief.
+- Calendar times in a plan are always computed by `src/lib/planner.ts`; the AI only supplies task order, notes and tips. Why: keeps schedules valid whatever the model returns.
