@@ -75,13 +75,13 @@ Ensure that the following tools are installed:
 ### 1. Clone the Repository
 
 ```bash
-git clone https://github.com/YOUR-USERNAME/YOUR-REPOSITORY.git
+git clone https://github.com/itslancehendricks/blueflow-ai.git
 ```
 
 Navigate into the project directory:
 
 ```bash
-cd YOUR-REPOSITORY
+cd blueflow-ai
 ```
 
 ### 2. Install Dependencies
